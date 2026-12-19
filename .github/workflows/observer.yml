@@ -2,7 +2,7 @@ name: Arbitrage crypto 15 min (virtuel)
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7 */5 * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,18 +15,23 @@ concurrency:
 jobs:
   observe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Observer la fenêtre de 15 minutes
-        run: python observer.py
-      - name: Enregistrer les résultats
+      - name: Observer en continu pendant environ 4 h 45
         run: |
           git config user.name "arbitrage-bot"
           git config user.email "actions@github.com"
-          git add data site
-          git diff --cached --quiet || git commit -m "Observation $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
+          fin=$(( $(date +%s) + 17100 ))
+          while [ $(( fin - $(date +%s) )) -gt 960 ]; do
+            python observer.py || true
+            git add data site
+            if ! git diff --cached --quiet; then
+              git commit -m "Observation $(date -u +%Y-%m-%dT%H:%MZ)"
+              git push || { git pull --rebase origin main && git push; } || true
+            fi
+            sleep 80
+          done
