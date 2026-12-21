@@ -4,8 +4,8 @@
  "bas": 37837.448,
  "haut": 48156.752,
  "pas": 859.9420000000003,
- "cash": 898.9054115647461,
- "btc": 0.0023516060296999743,
+ "cash": 898.9792513211985,
+ "btc": 0.00234453432019975,
  "lots": [
   {
    "prix_achat": 42960.8,
@@ -13,14 +13,14 @@
    "niveau": 5
   },
   {
-   "prix_achat": 41880.1,
-   "quantite": 0.0011907803467517985,
+   "prix_achat": 42130.3,
+   "quantite": 0.001183708637251574,
    "niveau": 4
   }
  ],
- "dernier_prix": 42013.8,
+ "dernier_prix": 42121.7,
  "pause_jusqu_a": null,
- "gains_realises": -0.4445884352538698,
- "operations": 12,
+ "gains_realises": -0.2407486788015234,
+ "operations": 14,
  "recentrages": 0
 }
