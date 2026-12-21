@@ -1,0 +1,40 @@
+name: Grid trading virtuel BTC
+
+on:
+  schedule:
+    - cron: "37 */5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: grid
+  cancel-in-progress: false
+
+jobs:
+  grid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - name: Observer et trader en virtuel pendant environ 4 h 45
+        run: |
+          git config user.name "grid-bot"
+          git config user.email "grid-bot@users.noreply.github.com"
+          fin=$(( $(date +%s) + 17100 ))
+          dernier_commit=0
+          while [ $(( fin - $(date +%s) )) -gt 120 ]; do
+            python3 grid.py || true
+            maintenant=$(date +%s)
+            if [ $(( maintenant - dernier_commit )) -ge 900 ]; then
+              git add grid_state.json grid_journal.csv grid_rapport.md 2>/dev/null || true
+              git commit -m "Grid $(date -u +%Y-%m-%dT%H:%MZ)" || true
+              git push || { git pull --rebase origin main && git push; } || true
+              dernier_commit=$maintenant
+            fi
+            sleep 60
+          done
+          git add grid_state.json grid_journal.csv grid_rapport.md 2>/dev/null || true
+          git commit -m "Grid fin de session $(date -u +%Y-%m-%dT%H:%MZ)" || true
+          git push || { git pull --rebase origin main && git push; } || true
