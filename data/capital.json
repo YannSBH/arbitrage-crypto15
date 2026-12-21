@@ -1,0 +1,17 @@
+{
+  "polymarket": 471.64,
+  "kalshi": 473.08,
+  "pending": [
+    {
+      "asset": "ETH",
+      "combo": "YES kalshi + Down poly",
+      "quantity": 57,
+      "cost": 0.9698,
+      "edge": 0.0302,
+      "kalshi_ticker": "KXETH15M-26DEC210030-30",
+      "window_end": 1797831000
+    }
+  ],
+  "settled_profit": 0.0,
+  "missed_latency": 0
+}
