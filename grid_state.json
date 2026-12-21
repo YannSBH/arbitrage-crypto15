@@ -1,0 +1,15 @@
+{
+ "cree_le": "2026-12-21T00:57:57.902306+00:00",
+ "prix_depart": 42997.1,
+ "bas": 37837.448,
+ "haut": 48156.752,
+ "pas": 859.9420000000003,
+ "cash": 1000.0,
+ "btc": 0.0,
+ "lots": [],
+ "dernier_prix": 42997.1,
+ "pause_jusqu_a": null,
+ "gains_realises": 0.0,
+ "operations": 0,
+ "recentrages": 0
+}
