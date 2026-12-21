@@ -139,6 +139,9 @@ def rapport(etat, prix):
     ]
     with open(RAPPORT, "w") as f:
         f.write("\n".join(lignes) + "\n")
+    if not os.path.exists(JOURNAL):
+        with open(JOURNAL, "w", newline="") as f:
+            csv.writer(f).writerow(["date_utc", "action", "prix_eur", "montant_eur", "detail"])
     os.makedirs(os.path.dirname(DASHBOARD), exist_ok=True)
     lots_html = "".join(
         f"<tr><td>{l['niveau']}</td><td>{l['prix_achat']:,.0f} EUR</td>"
