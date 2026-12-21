@@ -25,6 +25,7 @@ PAUSE_H = 24
 ETAT = "grid_state.json"
 JOURNAL = "grid_journal.csv"
 RAPPORT = "grid_rapport.md"
+DASHBOARD = "site/grid/index.html"
 
 def prix_btc():
     req = urllib.request.Request(
@@ -138,6 +139,34 @@ def rapport(etat, prix):
     ]
     with open(RAPPORT, "w") as f:
         f.write("\n".join(lignes) + "\n")
+    os.makedirs(os.path.dirname(DASHBOARD), exist_ok=True)
+    lots_html = "".join(
+        f"<tr><td>{l['niveau']}</td><td>{l['prix_achat']:,.0f} EUR</td>"
+        f"<td>{l['quantite']:.6f}</td></tr>" for l in etat["lots"]) or \
+        "<tr><td colspan=3>Aucun lot ouvert</td></tr>"
+    couleur = "#1a7f37" if perf >= 0 else "#cf222e"
+    html = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid trading virtuel BTC</title>
+<style>body{{font-family:system-ui,sans-serif;margin:1rem;max-width:640px}}
+h1{{font-size:1.4rem}} .gros{{font-size:1.8rem;font-weight:700;color:{couleur}}}
+table{{border-collapse:collapse;width:100%}} td,th{{border-bottom:1px solid #ccc;padding:.4rem;text-align:left}}
+.gris{{color:#666}}</style></head><body>
+<h1>Grid trading virtuel BTC/EUR</h1>
+<p class="gris">Aucun argent reel · mis a jour le {datetime.now(timezone.utc).strftime('%d/%m/%Y a %H:%M')} UTC</p>
+<p class="gros">{valeur:,.2f} EUR ({perf:+.2f} %)</p>
+<p>Prix BTC : <b>{prix:,.0f} EUR</b><br>
+Zone du grid : {etat['bas']:,.0f} a {etat['haut']:,.0f} EUR · {NIVEAUX} paliers de {etat['pas']:,.0f} EUR<br>
+Cash : {etat['cash']:,.2f} EUR · BTC : {etat['btc']:.6f} ({etat['btc']*prix:,.2f} EUR)<br>
+Gains realises : {etat['gains_realises']:+.2f} EUR · Operations : {etat['operations']} ·
+Recentrages : {etat['recentrages']}</p>
+<h2>Lots ouverts ({len(etat['lots'])})</h2>
+<table><tr><th>Palier</th><th>Prix d'achat</th><th>Quantite BTC</th></tr>{lots_html}</table>
+<p class="gris">Capital virtuel 1 000 EUR, 60 % maximum engages, frais modelises 0,26 %,
+coupe-circuit a -5 % sous la zone avec pause de 24 h.</p>
+</body></html>"""
+    with open(DASHBOARD, "w") as f:
+        f.write(html)
     return valeur, perf
 
 def main():
