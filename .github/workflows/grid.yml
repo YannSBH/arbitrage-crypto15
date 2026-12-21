@@ -28,13 +28,13 @@ jobs:
             python3 grid.py || true
             maintenant=$(date +%s)
             if [ $(( maintenant - dernier_commit )) -ge 900 ]; then
-              git add grid_state.json grid_journal.csv grid_rapport.md 2>/dev/null || true
+              git add grid_state.json grid_journal.csv grid_rapport.md site/grid/index.html 2>/dev/null || true
               git commit -m "Grid $(date -u +%Y-%m-%dT%H:%MZ)" || true
               git push || { git pull --rebase origin main && git push; } || true
               dernier_commit=$maintenant
             fi
             sleep 60
           done
-          git add grid_state.json grid_journal.csv grid_rapport.md 2>/dev/null || true
+          git add grid_state.json grid_journal.csv grid_rapport.md site/grid/index.html 2>/dev/null || true
           git commit -m "Grid fin de session $(date -u +%Y-%m-%dT%H:%MZ)" || true
           git push || { git pull --rebase origin main && git push; } || true
