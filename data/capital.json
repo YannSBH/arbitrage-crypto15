@@ -1,17 +1,7 @@
 {
   "polymarket": 434.89,
-  "kalshi": 549.8,
-  "pending": [
-    {
-      "asset": "SOL",
-      "combo": "YES kalshi + Down poly",
-      "quantity": 36,
-      "cost": 0.9863,
-      "edge": 0.0137,
-      "kalshi_ticker": "KXSOL15M-26DEC261600-00",
-      "window_end": 1798318800
-    }
-  ],
-  "settled_profit": 20.2,
+  "kalshi": 585.8,
+  "pending": [],
+  "settled_profit": 20.69,
   "missed_latency": 0
 }
