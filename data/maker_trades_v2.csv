@@ -93,3 +93,8 @@ ts,asset,pair,combo,outcome,quantity,bid_poly,bid_kalshi,edge_quoted,cost_total,
 2026-12-27 20:06:44,ETH,ETH-1798401600,YES kalshi + Down poly,covered,20,0.9,0.06,0.04,20.31,-0.31,1.1095,45
 2026-12-27 20:07:44,XRP,XRP-1798401600,Up poly + NO kalshi,cancelled,20,0.01,0.94,0.05,0,,0.0,
 2026-12-27 20:09:29,XRP,XRP-1798401600,Up poly + NO kalshi,cancelled,20,0.01,0.94,0.05,0,,0.0,
+2026-12-27 20:19:04,BTC,BTC-1798402500,Up poly + NO kalshi,covered,20,0.76,0.21,0.03,21.388,-1.388,1.9883,30
+2026-12-27 20:20:04,BTC,BTC-1798402500,Up poly + NO kalshi,covered,20,0.69,0.27,0.04,22.242,-2.242,3.0411,30
+2026-12-27 20:20:04,ETH,ETH-1798402500,Up poly + NO kalshi,covered,20,0.63,0.33,0.04,22.334,-2.334,3.1343,30
+2026-12-27 20:21:34,BTC,BTC-1798402500,Up poly + NO kalshi,covered,20,0.79,0.17,0.04,20.434,-0.434,1.2344,45
+2026-12-27 20:24:19,ETH,ETH-1798402500,Up poly + NO kalshi,cancelled,20,0.89,0.07,0.04,0,,0.0,
