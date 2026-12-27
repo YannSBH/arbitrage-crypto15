@@ -1,0 +1,48 @@
+name: Arbitrage crypto 1 heure (virtuel)
+
+on:
+  schedule:
+    # Sessions longues ~4 h 45, décalées par rapport à observer (minute 7),
+    # maker (minute 22) et grid (minute 37) pour limiter les collisions.
+    - cron: "52 */5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hourly
+  cancel-in-progress: false
+
+jobs:
+  hourly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Observer en taker virtuel 1 heure pendant environ 4 h 45
+        run: |
+          git config user.name "hourly-bot"
+          git config user.email "hourly-bot@users.noreply.github.com"
+          fin=$(( $(date +%s) + 17100 ))
+          dernier_commit=0
+          sauvegarder() {
+            for f in data/hourly_state.json data/hourly_trades.csv data/hourly_samples.csv site/hourly/index.html; do
+              git add "$f" 2>/dev/null || true
+            done
+            git commit -m "Hourly $(date -u +%Y-%m-%dT%H:%MZ)" || true
+            git push || { git pull --rebase origin main && git push; } || true
+          }
+          while [ $(( fin - $(date +%s) )) -gt 120 ]; do
+            python3 hourly_observer.py || true
+            maintenant=$(date +%s)
+            if [ $(( maintenant - dernier_commit )) -ge 900 ]; then
+              sauvegarder
+              dernier_commit=$maintenant
+            fi
+            sleep 20
+          done
+          sauvegarder
