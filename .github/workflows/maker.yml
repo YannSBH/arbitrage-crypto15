@@ -30,7 +30,7 @@ jobs:
           fin=$(( $(date +%s) + 17100 ))
           dernier_commit=0
           sauvegarder() {
-            for f in data/maker_state.json data/maker_trades.csv site/maker/index.html; do
+            for f in data/maker_state_v2.json data/maker_trades_v2.csv site/maker/index.html; do
               git add "$f" 2>/dev/null || true
             done
             git commit -m "Maker $(date -u +%Y-%m-%dT%H:%MZ)" || true
