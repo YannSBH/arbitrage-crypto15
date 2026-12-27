@@ -21,16 +21,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Observer en continu pendant environ 4 h 45
+      - name: Observer en continu pendant environ 4 h 45 (taker-v2)
         run: |
           git config user.name "arbitrage-bot"
           git config user.email "actions@github.com"
           fin=$(( $(date +%s) + 17100 ))
           while [ $(( fin - $(date +%s) )) -gt 960 ]; do
             python observer.py || true
-            git add data site
+            git add data/capital_v2.json data/paper_trades_v2.csv data/samples_v2.csv data/latency_v2.csv site/index.html
             if ! git diff --cached --quiet; then
-              git commit -m "Observation $(date -u +%Y-%m-%dT%H:%MZ)"
+              git commit -m "Observation taker-v2 $(date -u +%Y-%m-%dT%H:%MZ)"
               git push || { git pull --rebase origin main && git push; } || true
             fi
             sleep 80
