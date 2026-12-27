@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
 Arbitrage crypto 15 min Polymarket <-> Kalshi en mode MAKER, 100 % virtuel.
-Version maker-v1 (26/12/2026). Aucun ordre réel, aucune clé API.
+Version maker-v2 (27/12/2026), corrigée après le premier run v1. Aucun ordre réel, aucune clé API.
 
 Principe : au lieu de prendre les prix (taker, frais quadratiques), on simule
 des ordres limites posés des deux côtés (maker, frais 0 sur ces marchés).
 Pour chaque combinaison (ex. Up Polymarket + NO Kalshi), on cote un bid sur
 chaque jambe de façon à ce que la somme des deux bids laisse un edge net
->= 1 centime par contrat.
+>= 3 centimes par contrat (v1 : 1 centime, insuffisant :
+coût de couverture mesuré 11,3 centimes/contrat, 27 orphelines sur 40).
 
 Modèle de remplissage VOLONTAIREMENT pessimiste :
 - un ordre maker ne se remplit que si, sur un échantillon ultérieur, le
@@ -17,7 +18,7 @@ Modèle de remplissage VOLONTAIREMENT pessimiste :
 - remplissage tout ou rien, pas de partiels.
 
 Risque principal mesuré : UNE SEULE JAMBE REMPLIE (jambe orpheline).
-Si la deuxième jambe ne se remplit pas dans les 60 s suivant la première
+Si la deuxième jambe ne se remplit pas dans les 30 s suivant la première
 (ou avant fenêtre - 75 s), on simule une couverture en TAKER au prix du
 moment, frais taker + coussin de slippage inclus, et on journalise le coût
 supplémentaire de cette couverture par rapport au prix maker espéré.
@@ -27,7 +28,9 @@ jusqu'au règlement et le résultat est journalisé tel quel.
 Capital virtuel séparé : 500 Polymarket / 500 Kalshi, règlement après
 clôture + 120 s selon le résultat Kalshi (oracles supposés d'accord,
 divergence non modélisée, comme l'observer taker).
-Fichiers : data/maker_trades.csv, data/maker_state.json, site/maker/index.html.
+Fichiers v2 (historique v1 préservé intact dans le dépôt) :
+data/maker_trades_v2.csv, data/maker_state_v2.json, site/maker/index.html.
+Capital virtuel reparti à 500/500 pour une comparaison propre v1/v2.
 Ne touche ni à observer.py (taker) ni au grid.
 
 Usage :
@@ -45,14 +48,14 @@ from concurrent.futures import ThreadPoolExecutor
 
 import crypto15
 
-VERSION = "maker-v1"
-MIN_EDGE = float(os.environ.get("MAKER_MIN_EDGE", "0.01"))   # edge net visé >= 1 centime
-MAX_QTY = int(os.environ.get("MAKER_MAX_QTY", "50"))
+VERSION = "maker-v2"
+MIN_EDGE = float(os.environ.get("MAKER_MIN_EDGE", "0.03"))   # v1 : 0,01 ; journal v1 : edge >= 0,03 seul sous-ensemble positif
+MAX_QTY = int(os.environ.get("MAKER_MAX_QTY", "20"))        # v1 : 50, pertes proportionnelles à la taille
 MIN_QTY = int(os.environ.get("MAKER_MIN_QTY", "10"))
-MAX_CUT_PER_LEG = 0.04        # on ne cote pas plus de 4 centimes sous l'ask
-MAX_ASK_SUM = 1.05            # au-delà, coter serait irréaliste
+MAX_CUT_PER_LEG = 0.03        # on ne cote pas plus de 3 centimes sous l'ask
+MAX_ASK_SUM = 1.02            # v1 : 1,05 ; au-delà les bids sont trop loin du marché et se font ramasser
 TICK = 0.01
-ORPHAN_TIMEOUT_S = float(os.environ.get("MAKER_ORPHAN_TIMEOUT_S", "60"))
+ORPHAN_TIMEOUT_S = float(os.environ.get("MAKER_ORPHAN_TIMEOUT_S", "30"))  # v1 : 60, le prix dérivait pendant l'attente
 STOP_BEFORE_CLOSE_S = 75
 MIN_TIME_TO_QUOTE_S = 180     # pas de nouvelle cotation à moins de 3 min de la clôture
 SAMPLE_EVERY_S = float(os.environ.get("SAMPLE_EVERY_S", "15"))
@@ -60,8 +63,21 @@ MAX_SECONDS = float(os.environ.get("OBSERVE_SECONDS", "0"))
 CAPITAL_EACH = float(os.environ.get("CAPITAL_EACH", "500"))
 MAX_TRADE_FRACTION = 0.50
 COVER_BUFFER = 0.005          # coussin de slippage sur la couverture taker
-STATE_FILE = "data/maker_state.json"
-JOURNAL_FILE = "data/maker_trades.csv"
+# --- filtres v2, issus du journal v1 du 27/12/2026 (40 cotations, -58,22 $) ---
+EXCLUDED_ASSETS = {a.strip() for a in
+                   os.environ.get("MAKER_EXCLUDED_ASSETS", "DOGE,SOL").split(",") if a.strip()}
+# DOGE : 0 double remplissage sur 9. SOL : -9,4 centimes/contrat, le pire.
+MIN_DEPTH = float(os.environ.get("MAKER_MIN_DEPTH", "50"))   # profondeur ask minimale par jambe
+MAX_SPREAD = 0.04             # écart bid-ask maximal par jambe
+STABILITY_SAMPLES = 3         # échantillons stables exigés avant de coter
+STABILITY_ASK_SUM_RANGE = 0.02
+STABILITY_LEG_RANGE = 0.03
+QUOTE_TTL_S = 90              # cotation non remplie annulée après 90 s (v1 : laissée toute la fenêtre)
+CANCEL_ASK_SUM_MOVE = 0.03    # annulation si la somme des asks bouge de 3 centimes
+CANCEL_LEG_MOVE = 0.04        # ou si un ask bouge de 4 centimes
+MAX_QUOTES_PER_WINDOW = 3     # re-cotations autorisées après annulation, bornées
+STATE_FILE = "data/maker_state_v2.json"
+JOURNAL_FILE = "data/maker_trades_v2.csv"
 DASHBOARD_FILE = "site/maker/index.html"
 JOURNAL_FIELDS = ["ts", "asset", "pair", "combo", "outcome", "quantity",
                   "bid_poly", "bid_kalshi", "edge_quoted", "cost_total",
@@ -72,9 +88,9 @@ JOURNAL_FIELDS = ["ts", "asset", "pair", "combo", "outcome", "quantity",
 
 def default_state():
     return {"version": VERSION, "polymarket": CAPITAL_EACH, "kalshi": CAPITAL_EACH,
-            "pending": [], "open_quotes": [], "quoted_keys": [],
+            "pending": [], "open_quotes": [], "quoted_keys": [], "quote_counts": {},
             "stats": {"quotes": 0, "both_filled": 0, "covered": 0, "expired": 0,
-                      "orphan_uncovered": 0, "cover_cost_total": 0.0,
+                      "orphan_uncovered": 0, "cancelled": 0, "cover_cost_total": 0.0,
                       "settled_profit": 0.0, "samples": 0}}
 
 
@@ -174,6 +190,14 @@ def make_quote(pair, combo_prices, st, now):
     combo_prices : dict combo/poly/kalshi/poly_wins_if_yes de fetch_pair."""
     if pair["window_end"] - now < MIN_TIME_TO_QUOTE_S:
         return None
+    if pair["asset"] in EXCLUDED_ASSETS:
+        return None
+    for key in ("poly", "kalshi"):
+        leg = combo_prices[key]
+        if leg["ask_depth"] < MIN_DEPTH:
+            return None
+        if leg["ask"] - leg["bid"] > MAX_SPREAD + 1e-9:
+            return None
     ask_p, ask_k = combo_prices["poly"]["ask"], combo_prices["kalshi"]["ask"]
     ask_sum = ask_p + ask_k
     if ask_sum > MAX_ASK_SUM or ask_p >= 0.995 or ask_k >= 0.995:
@@ -208,7 +232,7 @@ def make_quote(pair, combo_prices, st, now):
     return {"asset": pair["asset"], "pair": pair["id"], "combo": combo_prices["combo"],
             "kalshi_ticker": pair["kalshi_ticker"], "window_end": pair["window_end"],
             "poly_wins_if_yes": combo_prices["poly_wins_if_yes"],
-            "quantity": qty, "edge_quoted": edge, "quoted_at": now,
+            "quantity": qty, "edge_quoted": edge, "quoted_at": now, "ask_sum_at_quote": round(ask_sum, 4),
             "legs": {
                 "poly": {"venue": "polymarket", "bid": bids["poly"],
                          "ask_at_quote": ask_p, "filled": False,
@@ -299,7 +323,18 @@ def process_quote(st, q, combo_prices, now, fee_poly_rate):
                          orphan_seconds=round(now - orphan_since))
             return True
         return False
-    # 2) Aucune jambe remplie : expiration en fin de fenêtre utile.
+    # 2) Aucune jambe remplie : annuler une cotation périmée ou dépassée par
+    # le marché (v1 la laissait toute la fenêtre : 0 expiration sur 40,
+    # toutes ramassées d'un côté). Re-cotation possible ensuite.
+    ask_sum_now = combo_prices["poly"]["ask"] + combo_prices["kalshi"]["ask"]
+    stale = now - q.get("quoted_at", now) >= QUOTE_TTL_S
+    moved = (abs(ask_sum_now - q.get("ask_sum_at_quote", ask_sum_now))
+             >= CANCEL_ASK_SUM_MOVE - 1e-9
+             or any(abs(combo_prices[k]["ask"] - legs[k]["ask_at_quote"])
+                    >= CANCEL_LEG_MOVE - 1e-9 for k in legs))
+    if stale or moved:
+        _close_quote(st, q, "cancelled", now)
+        return True
     if now >= hard_deadline:
         _close_quote(st, q, "expired", now)
         return True
@@ -366,7 +401,8 @@ table{{border-collapse:collapse;width:100%}}td,th{{border-bottom:1px solid #ddd;
 <p>Cotations posées : {s['quotes']} · deux jambes remplies : {s['both_filled']}
 · jambes orphelines couvertes en taker : {s['covered']}
 · orphelines non couvertes : {s['orphan_uncovered']}
-· expirées sans remplissage : {s['expired']}</p>
+· expirées sans remplissage : {s['expired']} · annulées (périmées/dépassées) : {s.get('cancelled', 0)}</p>
+<p>Historique v1 préservé : data/maker_trades.csv (40 cotations, -58,22 $ le 27/12/2026).</p>
 <p>Coût total des couvertures : {s['cover_cost_total']:.2f} $
 · edge moyen coté : {avg_edge:+.3f} / contrat
 · profit réglé cumulé : {s['settled_profit']:+.2f} $
@@ -399,7 +435,10 @@ def main():
     # Ne garder que les clés de cotation de la fenêtre en cours.
     st["quoted_keys"] = [k for k in st["quoted_keys"]
                          if k.rsplit("-", 1)[-1] == str(pairs[0]["window_start"])]
+    st["quote_counts"] = {k: v for k, v in st.get("quote_counts", {}).items()
+                          if k.rsplit("-", 1)[-1] == str(pairs[0]["window_start"])}
     backoff = 30
+    history = {}   # (pair_id, combo) -> derniers (ask_poly, ask_kalshi)
     while time.time() < deadline:
         cycle_start = time.time()
         try:
@@ -442,16 +481,28 @@ def main():
         by_pair = {}
         for (pair_id, combo), (pair, c) in prices.items():
             by_pair.setdefault(pair_id, []).append((pair, c))
+            h = history.setdefault((pair_id, combo), [])
+            h.append((c["poly"]["ask"], c["kalshi"]["ask"]))
+            del h[:-STABILITY_SAMPLES]
         for pair_id, options in by_pair.items():
             pair, c = min(options, key=lambda pc: pc[1]["poly"]["ask"]
                           + pc[1]["kalshi"]["ask"])
             combo = c["combo"]
-            key = f"{pair_id}|{combo}"
-            if any(k.startswith(pair_id + "|") for k in st["quoted_keys"]):
+            if any(oq["pair"] == pair_id for oq in st["open_quotes"]):
+                continue
+            if st["quote_counts"].get(pair_id, 0) >= MAX_QUOTES_PER_WINDOW:
+                continue
+            h = history.get((pair_id, combo), [])
+            if len(h) < STABILITY_SAMPLES:
+                continue
+            sums = [a + b for a, b in h]
+            if (max(sums) - min(sums) > STABILITY_ASK_SUM_RANGE + 1e-9
+                    or max(x[0] for x in h) - min(x[0] for x in h) > STABILITY_LEG_RANGE + 1e-9
+                    or max(x[1] for x in h) - min(x[1] for x in h) > STABILITY_LEG_RANGE + 1e-9):
                 continue
             q = make_quote(pair, c, st, now)
             if q:
-                st["quoted_keys"].append(key)
+                st["quote_counts"][pair_id] = st["quote_counts"].get(pair_id, 0) + 1
                 st["open_quotes"].append(q)
                 st["stats"]["quotes"] += 1
                 print(f"📌 Cotation {q['asset']} {combo} : bids "
@@ -487,7 +538,7 @@ def demo():
         q = make_quote(pair, combo, st, now)
         assert q, "cotation refusée à tort"
         assert q["edge_quoted"] >= MIN_EDGE, q
-        assert q["quantity"] == MAX_QTY, q["quantity"]
+        assert q["quantity"] == MAX_QTY == 20, q["quantity"]
         return st, q
 
     def prices(poly_ask, kal_ask):
@@ -504,32 +555,32 @@ def demo():
     print(f"✔ démo 1 : deux jambes remplies, bids {bp:.2f}+{bk:.2f}, "
           f"profit verrouillé {q['quantity'] - st['pending'][0]['cost_total']:.2f} $")
 
-    # 2) Une seule jambe, puis couverture taker après 60 s.
+    # 2) Une seule jambe, puis couverture taker après 30 s (v2).
     st, q = fresh_quote()
     bp, bk = q["legs"]["poly"]["bid"], q["legs"]["kalshi"]["bid"]
     assert not process_quote(st, q, prices(bp - 0.02, bk + 0.05), now + 15, 0.01)
-    assert not process_quote(st, q, prices(bp - 0.02, bk + 0.05), now + 60, 0.01)
-    done = process_quote(st, q, prices(bp - 0.02, bk + 0.05), now + 76, 0.01)
+    assert not process_quote(st, q, prices(bp - 0.02, bk + 0.05), now + 40, 0.01)
+    done = process_quote(st, q, prices(bp - 0.02, bk + 0.05), now + 46, 0.01)
     assert done and st["stats"]["covered"] == 1, st["stats"]
     assert st["stats"]["cover_cost_total"] > 0, st["stats"]
     print(f"✔ démo 2 : jambe orpheline couverte en taker, "
           f"coût de couverture {st['stats']['cover_cost_total']:.2f} $ "
           f"(profit verrouillé {q['quantity'] - st['pending'][0]['cost_total']:+.2f} $)")
 
-    # 3) Aucun remplissage : expiration propre, capital intact.
+    # 3) Aucun remplissage : annulation d'une cotation périmée, capital intact.
     st, q = fresh_quote()
     before = (st["polymarket"], st["kalshi"])
-    done = process_quote(st, q, prices(bp + 0.03, bk + 0.03), 900 - 75, 0.01)
-    assert done and st["stats"]["expired"] == 1, st["stats"]
+    done = process_quote(st, q, prices(bp + 0.03, bk + 0.03), now + QUOTE_TTL_S + 1, 0.01)
+    assert done and st["stats"]["cancelled"] == 1, st["stats"]
     assert (st["polymarket"], st["kalshi"]) == before and not st["pending"]
-    print("✔ démo 3 : expiration sans remplissage, capital intact")
+    print("✔ démo 3 : annulation sans remplissage, capital intact")
 
     # 4) État vide : fichiers créés dès le premier save.
     st = default_state()
     ensure_files(st)
     assert os.path.exists(JOURNAL_FILE) and os.path.exists(DASHBOARD_FILE)
     print("✔ démo 4 : journal + dashboard créés même sans trade")
-    print("Démo OK : remplissage double, couverture d'orpheline, expiration.")
+    print("Démo OK : remplissage double, couverture d'orpheline, annulation.")
 
 
 if __name__ == "__main__":
