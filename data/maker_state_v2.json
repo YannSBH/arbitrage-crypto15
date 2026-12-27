@@ -1,15 +1,15 @@
 {
   "version": "maker-v2",
-  "polymarket": 376.35,
-  "kalshi": 476.14,
+  "polymarket": 335.25,
+  "kalshi": 509.13,
   "pending": [
     {
       "asset": "BTC",
       "combo": "YES kalshi + Down poly",
       "quantity": 20,
-      "cost_total": 21.94,
-      "kalshi_ticker": "KXBTC15M-26DEC271245-45",
-      "window_end": 1798393500,
+      "cost_total": 20.55,
+      "kalshi_ticker": "KXBTC15M-26DEC271300-00",
+      "window_end": 1798394400,
       "poly_wins_if_yes": false,
       "filled_venues": [
         "polymarket",
@@ -21,10 +21,24 @@
       "asset": "BTC",
       "combo": "YES kalshi + Down poly",
       "quantity": 20,
-      "cost_total": 20.242,
-      "kalshi_ticker": "KXBTC15M-26DEC271245-45",
-      "window_end": 1798393500,
+      "cost_total": 21.746,
+      "kalshi_ticker": "KXBTC15M-26DEC271300-00",
+      "window_end": 1798394400,
       "poly_wins_if_yes": false,
+      "filled_venues": [
+        "polymarket",
+        "kalshi"
+      ],
+      "outcome": "covered"
+    },
+    {
+      "asset": "XRP",
+      "combo": "Up poly + NO kalshi",
+      "quantity": 20,
+      "cost_total": 22.248,
+      "kalshi_ticker": "KXXRP15M-26DEC271300-00",
+      "window_end": 1798394400,
+      "poly_wins_if_yes": true,
       "filled_venues": [
         "polymarket",
         "kalshi"
@@ -35,23 +49,9 @@
       "asset": "BTC",
       "combo": "YES kalshi + Down poly",
       "quantity": 20,
-      "cost_total": 22.588,
-      "kalshi_ticker": "KXBTC15M-26DEC271245-45",
-      "window_end": 1798393500,
-      "poly_wins_if_yes": false,
-      "filled_venues": [
-        "polymarket",
-        "kalshi"
-      ],
-      "outcome": "covered"
-    },
-    {
-      "asset": "ETH",
-      "combo": "YES kalshi + Down poly",
-      "quantity": 20,
-      "cost_total": 19.74,
-      "kalshi_ticker": "KXETH15M-26DEC271245-45",
-      "window_end": 1798393500,
+      "cost_total": 23.562,
+      "kalshi_ticker": "KXBTC15M-26DEC271300-00",
+      "window_end": 1798394400,
       "poly_wins_if_yes": false,
       "filled_venues": [
         "polymarket",
@@ -63,18 +63,19 @@
   "open_quotes": [],
   "quoted_keys": [],
   "quote_counts": {
-    "BTC-1798392600": 3,
-    "ETH-1798392600": 2
+    "BTC-1798393500": 3,
+    "XRP-1798393500": 1,
+    "ETH-1798393500": 3
   },
   "stats": {
-    "quotes": 65,
+    "quotes": 72,
     "both_filled": 12,
-    "covered": 47,
+    "covered": 51,
     "expired": 0,
     "orphan_uncovered": 3,
-    "cancelled": 3,
-    "cover_cost_total": 112.7127,
-    "settled_profit": -63.0,
-    "samples": 7586
+    "cancelled": 6,
+    "cover_cost_total": 124.0186,
+    "settled_profit": -67.51,
+    "samples": 8126
   }
 }
