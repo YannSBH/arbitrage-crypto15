@@ -5,11 +5,11 @@
   "pending": [],
   "settled_profit": 0.0,
   "missed_latency": 0,
-  "samples": 1728,
+  "samples": 3600,
   "best_edge": {
-    "BTC": 0.0599,
+    "BTC": 0.0719,
     "ETH": 0.0285
   },
   "best_executable_edge": {},
-  "updated": "2026-12-27 22:59 UTC"
+  "updated": "2026-12-27 23:59 UTC"
 }
