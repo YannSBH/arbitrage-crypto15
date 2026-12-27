@@ -1,15 +1,15 @@
 {
   "version": "maker-v2",
-  "polymarket": 397.85,
-  "kalshi": 501.42,
+  "polymarket": 391.0,
+  "kalshi": 518.77,
   "pending": [
     {
       "asset": "BTC",
       "combo": "YES kalshi + Down poly",
       "quantity": 20,
-      "cost_total": 19.746,
-      "kalshi_ticker": "KXBTC15M-26DEC271000-00",
-      "window_end": 1798383600,
+      "cost_total": 22.544,
+      "kalshi_ticker": "KXBTC15M-26DEC271030-30",
+      "window_end": 1798385400,
       "poly_wins_if_yes": false,
       "filled_venues": [
         "polymarket",
@@ -21,23 +21,9 @@
       "asset": "BTC",
       "combo": "YES kalshi + Down poly",
       "quantity": 20,
-      "cost_total": 20.834,
-      "kalshi_ticker": "KXBTC15M-26DEC271000-00",
-      "window_end": 1798383600,
-      "poly_wins_if_yes": false,
-      "filled_venues": [
-        "polymarket",
-        "kalshi"
-      ],
-      "outcome": "covered"
-    },
-    {
-      "asset": "BTC",
-      "combo": "YES kalshi + Down poly",
-      "quantity": 20,
-      "cost_total": 21.404,
-      "kalshi_ticker": "KXBTC15M-26DEC271000-00",
-      "window_end": 1798383600,
+      "cost_total": 20.428,
+      "kalshi_ticker": "KXBTC15M-26DEC271030-30",
+      "window_end": 1798385400,
       "poly_wins_if_yes": false,
       "filled_venues": [
         "polymarket",
@@ -49,32 +35,45 @@
       "asset": "XRP",
       "combo": "Up poly + NO kalshi",
       "quantity": 20,
-      "cost_total": 19.2,
-      "kalshi_ticker": "KXXRP15M-26DEC271000-00",
-      "window_end": 1798383600,
+      "cost_total": 20.264,
+      "kalshi_ticker": "KXXRP15M-26DEC271030-30",
+      "window_end": 1798385400,
       "poly_wins_if_yes": true,
       "filled_venues": [
         "polymarket",
         "kalshi"
       ],
-      "outcome": "both_filled"
+      "outcome": "covered"
+    },
+    {
+      "asset": "BTC",
+      "combo": "YES kalshi + Down poly",
+      "quantity": 20,
+      "cost_total": 0.4,
+      "kalshi_ticker": "KXBTC15M-26DEC271030-30",
+      "window_end": 1798385400,
+      "poly_wins_if_yes": false,
+      "filled_venues": [
+        "polymarket"
+      ],
+      "outcome": "orphan_uncovered"
     }
   ],
   "open_quotes": [],
   "quoted_keys": [],
   "quote_counts": {
-    "BTC-1798382700": 3,
-    "XRP-1798382700": 1
+    "BTC-1798384500": 3,
+    "XRP-1798384500": 1
   },
   "stats": {
-    "quotes": 16,
+    "quotes": 25,
     "both_filled": 2,
-    "covered": 14,
+    "covered": 21,
     "expired": 0,
-    "orphan_uncovered": 0,
-    "cancelled": 0,
-    "cover_cost_total": 32.9431,
-    "settled_profit": -19.55,
-    "samples": 2480
+    "orphan_uncovered": 1,
+    "cancelled": 1,
+    "cover_cost_total": 47.4507,
+    "settled_profit": -26.6,
+    "samples": 3354
   }
 }
