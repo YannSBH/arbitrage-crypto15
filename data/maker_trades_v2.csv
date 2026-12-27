@@ -1,3 +1,4 @@
 ts,asset,pair,combo,outcome,quantity,bid_poly,bid_kalshi,edge_quoted,cost_total,profit_locked,cover_cost,orphan_seconds
 2026-12-27 13:48:31,XRP,XRP-1798379100,YES kalshi + Down poly,covered,20,0.45,0.51,0.04,21.55,-1.55,2.3493,45
 2026-12-27 13:49:46,XRP,XRP-1798379100,YES kalshi + Down poly,covered,20,0.52,0.44,0.04,21.25,-1.25,2.0494,30
+2026-12-27 14:11:12,ETH,ETH-1798380000,Up poly + NO kalshi,covered,20,0.88,0.08,0.04,21.522,-1.522,2.3218,30

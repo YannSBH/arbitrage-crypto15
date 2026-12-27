@@ -1,30 +1,16 @@
 {
   "version": "maker-v2",
-  "polymarket": 478.25,
-  "kalshi": 478.95,
+  "polymarket": 458.33,
+  "kalshi": 517.35,
   "pending": [
     {
-      "asset": "XRP",
-      "combo": "YES kalshi + Down poly",
+      "asset": "ETH",
+      "combo": "Up poly + NO kalshi",
       "quantity": 20,
-      "cost_total": 21.55,
-      "kalshi_ticker": "KXXRP15M-26DEC270900-00",
-      "window_end": 1798380000,
-      "poly_wins_if_yes": false,
-      "filled_venues": [
-        "polymarket",
-        "kalshi"
-      ],
-      "outcome": "covered"
-    },
-    {
-      "asset": "XRP",
-      "combo": "YES kalshi + Down poly",
-      "quantity": 20,
-      "cost_total": 21.25,
-      "kalshi_ticker": "KXXRP15M-26DEC270900-00",
-      "window_end": 1798380000,
-      "poly_wins_if_yes": false,
+      "cost_total": 21.522,
+      "kalshi_ticker": "KXETH15M-26DEC270915-15",
+      "window_end": 1798380900,
+      "poly_wins_if_yes": true,
       "filled_venues": [
         "polymarket",
         "kalshi"
@@ -35,17 +21,17 @@
   "open_quotes": [],
   "quoted_keys": [],
   "quote_counts": {
-    "XRP-1798379100": 2
+    "ETH-1798380000": 1
   },
   "stats": {
-    "quotes": 2,
+    "quotes": 3,
     "both_filled": 0,
-    "covered": 2,
+    "covered": 3,
     "expired": 0,
     "orphan_uncovered": 0,
     "cancelled": 0,
-    "cover_cost_total": 4.3987,
-    "settled_profit": 0.0,
-    "samples": 610
+    "cover_cost_total": 6.7205,
+    "settled_profit": -2.8,
+    "samples": 830
   }
 }
