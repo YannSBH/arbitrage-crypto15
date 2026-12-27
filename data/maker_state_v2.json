@@ -1,43 +1,29 @@
 {
   "version": "maker-v2",
-  "polymarket": 335.25,
-  "kalshi": 509.13,
+  "polymarket": 324.59,
+  "kalshi": 533.14,
   "pending": [
     {
       "asset": "BTC",
-      "combo": "YES kalshi + Down poly",
-      "quantity": 20,
-      "cost_total": 20.55,
-      "kalshi_ticker": "KXBTC15M-26DEC271300-00",
-      "window_end": 1798394400,
-      "poly_wins_if_yes": false,
-      "filled_venues": [
-        "polymarket",
-        "kalshi"
-      ],
-      "outcome": "covered"
-    },
-    {
-      "asset": "BTC",
-      "combo": "YES kalshi + Down poly",
-      "quantity": 20,
-      "cost_total": 21.746,
-      "kalshi_ticker": "KXBTC15M-26DEC271300-00",
-      "window_end": 1798394400,
-      "poly_wins_if_yes": false,
-      "filled_venues": [
-        "polymarket",
-        "kalshi"
-      ],
-      "outcome": "covered"
-    },
-    {
-      "asset": "XRP",
       "combo": "Up poly + NO kalshi",
       "quantity": 20,
-      "cost_total": 22.248,
-      "kalshi_ticker": "KXXRP15M-26DEC271300-00",
-      "window_end": 1798394400,
+      "cost_total": 21.004,
+      "kalshi_ticker": "KXBTC15M-26DEC271315-15",
+      "window_end": 1798395300,
+      "poly_wins_if_yes": true,
+      "filled_venues": [
+        "polymarket",
+        "kalshi"
+      ],
+      "outcome": "covered"
+    },
+    {
+      "asset": "ETH",
+      "combo": "Up poly + NO kalshi",
+      "quantity": 20,
+      "cost_total": 21.794,
+      "kalshi_ticker": "KXETH15M-26DEC271315-15",
+      "window_end": 1798395300,
       "poly_wins_if_yes": true,
       "filled_venues": [
         "polymarket",
@@ -49,9 +35,9 @@
       "asset": "BTC",
       "combo": "YES kalshi + Down poly",
       "quantity": 20,
-      "cost_total": 23.562,
-      "kalshi_ticker": "KXBTC15M-26DEC271300-00",
-      "window_end": 1798394400,
+      "cost_total": 23.86,
+      "kalshi_ticker": "KXBTC15M-26DEC271315-15",
+      "window_end": 1798395300,
       "poly_wins_if_yes": false,
       "filled_venues": [
         "polymarket",
@@ -63,19 +49,18 @@
   "open_quotes": [],
   "quoted_keys": [],
   "quote_counts": {
-    "BTC-1798393500": 3,
-    "XRP-1798393500": 1,
-    "ETH-1798393500": 3
+    "BTC-1798394400": 3,
+    "ETH-1798394400": 1
   },
   "stats": {
-    "quotes": 72,
+    "quotes": 76,
     "both_filled": 12,
-    "covered": 51,
+    "covered": 54,
     "expired": 0,
     "orphan_uncovered": 3,
-    "cancelled": 6,
-    "cover_cost_total": 124.0186,
-    "settled_profit": -67.51,
-    "samples": 8126
+    "cancelled": 7,
+    "cover_cost_total": 133.2772,
+    "settled_profit": -75.62,
+    "samples": 8656
   }
 }
