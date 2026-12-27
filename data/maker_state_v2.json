@@ -1,20 +1,51 @@
 {
   "version": "maker-v2",
-  "polymarket": 500.0,
-  "kalshi": 500.0,
-  "pending": [],
+  "polymarket": 478.25,
+  "kalshi": 478.95,
+  "pending": [
+    {
+      "asset": "XRP",
+      "combo": "YES kalshi + Down poly",
+      "quantity": 20,
+      "cost_total": 21.55,
+      "kalshi_ticker": "KXXRP15M-26DEC270900-00",
+      "window_end": 1798380000,
+      "poly_wins_if_yes": false,
+      "filled_venues": [
+        "polymarket",
+        "kalshi"
+      ],
+      "outcome": "covered"
+    },
+    {
+      "asset": "XRP",
+      "combo": "YES kalshi + Down poly",
+      "quantity": 20,
+      "cost_total": 21.25,
+      "kalshi_ticker": "KXXRP15M-26DEC270900-00",
+      "window_end": 1798380000,
+      "poly_wins_if_yes": false,
+      "filled_venues": [
+        "polymarket",
+        "kalshi"
+      ],
+      "outcome": "covered"
+    }
+  ],
   "open_quotes": [],
   "quoted_keys": [],
-  "quote_counts": {},
+  "quote_counts": {
+    "XRP-1798379100": 2
+  },
   "stats": {
-    "quotes": 0,
+    "quotes": 2,
     "both_filled": 0,
-    "covered": 0,
+    "covered": 2,
     "expired": 0,
     "orphan_uncovered": 0,
     "cancelled": 0,
-    "cover_cost_total": 0.0,
+    "cover_cost_total": 4.3987,
     "settled_profit": 0.0,
-    "samples": 280
+    "samples": 610
   }
 }
