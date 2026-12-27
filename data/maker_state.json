@@ -1,0 +1,95 @@
+{
+  "version": "maker-v1",
+  "polymarket": 424.59,
+  "kalshi": 401.23,
+  "pending": [
+    {
+      "asset": "XRP",
+      "combo": "Up poly + NO kalshi",
+      "quantity": 10,
+      "cost_total": 10.462,
+      "kalshi_ticker": "KXXRP15M-26DEC270600-00",
+      "window_end": 1798369200,
+      "poly_wins_if_yes": true,
+      "filled_venues": [
+        "polymarket",
+        "kalshi"
+      ],
+      "outcome": "covered"
+    },
+    {
+      "asset": "DOGE",
+      "combo": "YES kalshi + Down poly",
+      "quantity": 50,
+      "cost_total": 51.82,
+      "kalshi_ticker": "KXDOGE15M-26DEC270600-00",
+      "window_end": 1798369200,
+      "poly_wins_if_yes": false,
+      "filled_venues": [
+        "polymarket",
+        "kalshi"
+      ],
+      "outcome": "covered"
+    },
+    {
+      "asset": "SOL",
+      "combo": "Up poly + NO kalshi",
+      "quantity": 13,
+      "cost_total": 14.9006,
+      "kalshi_ticker": "KXSOL15M-26DEC270600-00",
+      "window_end": 1798369200,
+      "poly_wins_if_yes": true,
+      "filled_venues": [
+        "polymarket",
+        "kalshi"
+      ],
+      "outcome": "covered"
+    },
+    {
+      "asset": "ETH",
+      "combo": "Up poly + NO kalshi",
+      "quantity": 50,
+      "cost_total": 48.5,
+      "kalshi_ticker": "KXETH15M-26DEC270600-00",
+      "window_end": 1798369200,
+      "poly_wins_if_yes": true,
+      "filled_venues": [
+        "polymarket",
+        "kalshi"
+      ],
+      "outcome": "both_filled"
+    },
+    {
+      "asset": "BTC",
+      "combo": "Up poly + NO kalshi",
+      "quantity": 50,
+      "cost_total": 48.5,
+      "kalshi_ticker": "KXBTC15M-26DEC270600-00",
+      "window_end": 1798369200,
+      "poly_wins_if_yes": true,
+      "filled_venues": [
+        "polymarket",
+        "kalshi"
+      ],
+      "outcome": "both_filled"
+    }
+  ],
+  "open_quotes": [],
+  "quoted_keys": [
+    "BTC-1798368300|Up poly + NO kalshi",
+    "ETH-1798368300|Up poly + NO kalshi",
+    "SOL-1798368300|Up poly + NO kalshi",
+    "XRP-1798368300|Up poly + NO kalshi",
+    "DOGE-1798368300|YES kalshi + Down poly"
+  ],
+  "stats": {
+    "quotes": 5,
+    "both_filled": 2,
+    "covered": 3,
+    "expired": 0,
+    "orphan_uncovered": 0,
+    "cover_cost_total": 6.2131,
+    "settled_profit": 0.0,
+    "samples": 450
+  }
+}
