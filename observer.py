@@ -8,6 +8,25 @@ plateformes toutes les ~15 secondes, calcule l'écart net (frais taker et
 coussin de slippage compris) et ne journalise un trade simulé que si
 l'écart est présent sur DEUX mesures consécutives (anti faux écart).
 Résultats : data/paper_trades.csv, data/samples.csv, site/index.html.
+
+Version taker-v2 (27/12/2026), améliorée depuis les journaux réels v1
+(196 532 mesures, 21 trades, +26,07 $ au 27/12 au soir) :
+- échantillonnage adaptatif : 15 s, puis 5 s après 9 min de fenêtre
+  (83 % des edges exécutables >= 2 centimes arrivent après 540 s, et
+  101 épisodes sur 146 mouraient avant la 2e mesure à 15 s) ;
+  confirmation 2 mesures inchangée, mais atteinte en 5 s en fin de fenêtre.
+- jusqu'à 2 trades par fenêtre/combinaison (9 confirmations sur 33 étaient
+  ignorées par la règle v1), 2e seulement après 60 s et edge >= 3 centimes,
+  quantité cumulée plafonnée à 100 contrats par fenêtre/combinaison.
+- taille plafonnée à 100 contrats (max v1 : 73 ; profondeur vue jusqu'à
+  1 018, risque de divergence d'oracles en fin de fenêtre).
+- seuil d'edge 2 centimes et latence simulée 3 s INCHANGÉS : le journal
+  latence ne justifie pas de les relâcher (3 s : 18/21 remplis, contre
+  16/21 à 0,15 s et 15/21 à 1 s, bruit d'échantillon).
+- rééquilibrage virtuel si un solde tombe sous 150 $ (v1 : 462,67 /
+  562,25 $, jamais bloquant, profondeur médiane 21 contrats).
+Fichiers v2 séparés, historique v1 intact ; soldes v1 repris au premier
+lancement pour garder la continuité du capital.
 """
 
 import csv
@@ -28,7 +47,52 @@ CAPITAL_EACH = float(os.environ.get("CAPITAL_EACH", "500"))  # USDC virtuels par
 MAX_TRADE_FRACTION = 0.50   # jusqu a 50 % d un solde par trade (occasions rares)
 LATENCY_S = float(os.environ.get("LATENCY_S", "3"))  # délai simulé avant exécution
 MIN_FILL_EDGE = 0.005       # après latence, l'écart doit rester >= 0,5 centime
-CAPITAL_FILE = "data/capital.json"
+VERSION = "taker-v2"
+CAPITAL_FILE = "data/capital_v2.json"
+LEGACY_CAPITAL_FILE = "data/capital.json"
+TRADES_FILE = "data/paper_trades_v2.csv"
+SAMPLES_FILE = "data/samples_v2.csv"
+LATENCY_FILE = "data/latency_v2.csv"
+FAST_AFTER_S = 540          # 83 % des edges exécutables après 9 min
+FAST_SAMPLE_EVERY_S = float(os.environ.get("FAST_SAMPLE_EVERY_S", "5"))
+MAX_TRADES_PER_KEY = 2      # v1 : 1, 9 confirmations ignorées sur 33
+REPEAT_COOLDOWN_S = 60
+REPEAT_MIN_EDGE = 0.03
+MAX_QTY = int(os.environ.get("MAX_QTY", "100"))
+REBALANCE_BELOW = 150.0
+
+
+def sample_interval(elapsed_s):
+    return FAST_SAMPLE_EVERY_S if elapsed_s >= FAST_AFTER_S else SAMPLE_EVERY_S
+
+
+def can_trade(count, last_ts, now, edge):
+    if count == 0:
+        return True
+    return (count < MAX_TRADES_PER_KEY and now - last_ts >= REPEAT_COOLDOWN_S
+            and edge >= REPEAT_MIN_EDGE)
+
+
+def trade_quantity(depth, cap, leg_poly, leg_kalshi, already=0):
+    return int(min(depth, MAX_QTY - already,
+                   MAX_TRADE_FRACTION * cap["polymarket"] / leg_poly,
+                   MAX_TRADE_FRACTION * cap["kalshi"] / leg_kalshi))
+
+
+def rebalance(cap):
+    """Rééquilibre virtuel seulement si un solde devient bloquant."""
+    lo, hi = min(cap["polymarket"], cap["kalshi"]), max(cap["polymarket"], cap["kalshi"])
+    if lo >= REBALANCE_BELOW or hi - lo < 50:
+        return 0.0
+    move = round((hi - lo) / 2, 2)
+    if cap["polymarket"] < cap["kalshi"]:
+        cap["polymarket"] = round(cap["polymarket"] + move, 2)
+        cap["kalshi"] = round(cap["kalshi"] - move, 2)
+    else:
+        cap["kalshi"] = round(cap["kalshi"] + move, 2)
+        cap["polymarket"] = round(cap["polymarket"] - move, 2)
+    cap["rebalances"] = cap.get("rebalances", 0) + 1
+    return move
 
 
 def fetch_pair(p):
@@ -71,8 +135,17 @@ def load_capital():
     if os.path.exists(CAPITAL_FILE):
         with open(CAPITAL_FILE, encoding="utf-8") as f:
             return json.load(f)
+    if os.path.exists(LEGACY_CAPITAL_FILE):
+        # Reprise des soldes v1 : continuité du capital, baseline notée
+        # pour comparer le profit v2 séparément.
+        with open(LEGACY_CAPITAL_FILE, encoding="utf-8") as f:
+            cap = json.load(f)
+        cap["baseline_settled_profit"] = cap.get("settled_profit", 0.0)
+        cap["rebalances"] = 0
+        return cap
     return {"polymarket": CAPITAL_EACH, "kalshi": CAPITAL_EACH,
-            "pending": [], "settled_profit": 0.0, "missed_latency": 0}
+            "pending": [], "settled_profit": 0.0, "missed_latency": 0,
+            "baseline_settled_profit": 0.0, "rebalances": 0}
 
 
 def save_capital(cap):
@@ -108,17 +181,20 @@ def settle(cap):
 
 def build_dashboard():
     trades = []
-    if os.path.exists("data/paper_trades.csv"):
-        with open("data/paper_trades.csv", encoding="utf-8") as f:
+    if os.path.exists(TRADES_FILE):
+        with open(TRADES_FILE, encoding="utf-8") as f:
             trades = list(csv.DictReader(f))
     best = {}
+    best_exec = {}
     samples = 0
-    if os.path.exists("data/samples.csv"):
-        with open("data/samples.csv", encoding="utf-8") as f:
+    if os.path.exists(SAMPLES_FILE):
+        with open(SAMPLES_FILE, encoding="utf-8") as f:
             for row in csv.DictReader(f):
                 samples += 1
                 a = row["asset"]
                 best[a] = max(best.get(a, -9), float(row["edge"]))
+                if float(row["depth"]) >= QUANTITY:
+                    best_exec[a] = max(best_exec.get(a, -9), float(row["edge"]))
     profit = sum(float(t["simulated_profit"]) for t in trades)
     cap = load_capital()
     locked = sum(t["quantity"] * t["cost"] for t in cap["pending"])
@@ -133,6 +209,8 @@ def build_dashboard():
         f"<td>{t['edge']}</td><td>{t['simulated_profit']} $</td></tr>"
         for t in trades[-30:][::-1])
     best_txt = " · ".join(f"{a} {v:+.3f}" for a, v in sorted(best.items())) or "—"
+    best_exec_txt = " · ".join(f"{a} {v:+.3f}" for a, v in sorted(best_exec.items())) or "—"
+    v2_profit = cap.get("settled_profit", 0) - cap.get("baseline_settled_profit", 0)
     html = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arbitrage crypto 15 min — virtuel</title>
@@ -140,10 +218,11 @@ def build_dashboard():
 table{{border-collapse:collapse;width:100%}}td,th{{border-bottom:1px solid #ddd;padding:.4rem;text-align:left}}
 .big{{font-size:1.6rem;font-weight:700}}</style></head><body>
 <h1>Arbitrage crypto 15 min — virtuel</h1>
-<p>Polymarket ↔ Kalshi · BTC ETH SOL XRP DOGE · aucun ordre réel</p>
+<p>Polymarket ↔ Kalshi · BTC ETH SOL XRP DOGE · aucun ordre réel · taker-v2</p>
 {cap_txt}
-<p>{len(trades)} trades simulés · profit verrouillé cumulé {profit:+.2f} $</p>
-<p>Mesures : {samples} · meilleur edge net vu par actif : {best_txt}</p>
+<p>{len(trades)} trades simulés v2 · profit verrouillé v2 {profit:+.2f} $ · profit réglé v2 {v2_profit:+.2f} $ (soldes repris de la v1)</p>
+<p>Historique v1 préservé : data/paper_trades.csv (21 trades, +26,07 $ au 27/12/2026).</p>
+<p>Mesures v2 : {samples} · meilleur edge net vu par actif : {best_txt} · meilleur edge exécutable (profondeur >= 10) : {best_exec_txt}</p>
 <p>Dernière mise à jour : {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}</p>
 <table><tr><th>Date</th><th>Actif</th><th>Combinaison</th><th>Edge</th><th>Profit simulé</th></tr>
 {rows}</table></body></html>"""
@@ -166,8 +245,11 @@ def main():
           f"échantillonnage toutes les {SAMPLE_EVERY_S:.0f} s")
     cap = load_capital()
     settle(cap)
+    moved = rebalance(cap)
+    if moved:
+        print(f"⚖️ Rééquilibrage virtuel : {moved:.2f} $ déplacés")
     pending = {}   # (pair, combo) -> nombre de mesures consécutives rentables
-    traded = set()
+    traded = {}    # (pair, combo) -> [nb trades, dernier ts, quantité cumulée]
     samples, trades = [], []
     backoff = 30
     while time.time() < deadline:
@@ -188,8 +270,8 @@ def main():
                 key = (r["pair"], r["combo"])
                 if r["edge"] >= MIN_EDGE and r["depth"] >= QUANTITY:
                     pending[key] = pending.get(key, 0) + 1
-                    if pending[key] >= 2 and key not in traded:
-                        traded.add(key)
+                    count, last_ts, qty_done = traded.get(key, (0, 0, 0))
+                    if pending[key] >= 2 and can_trade(count, last_ts, time.time(), r["edge"]):
                         pair_obj = next(p for p in pairs if p["id"] == r["pair"])
                         # Latences simulées en parallèle sur la même occasion :
                         # 0,15 s = 2 serveurs AWS pas chers (Irlande + Ohio,
@@ -207,7 +289,7 @@ def main():
                         fresh = marks["slow"]
                         ok = lambda m: bool(m and m["edge"] >= MIN_FILL_EDGE
                                             and m["depth"] >= QUANTITY)
-                        append_csv("data/latency.csv", [{
+                        append_csv(LATENCY_FILE, [{
                             "ts": ts, "asset": r["asset"], "combo": r["combo"],
                             "edge_before": r["edge"], "depth_before": r["depth"],
                             "edge_aws_0_15s": marks["aws"]["edge"] if marks["aws"] else "",
@@ -219,13 +301,13 @@ def main():
                             "result": "filled" if ok(fresh) else "missed"}])
                         if not fresh or fresh["edge"] < MIN_FILL_EDGE or fresh["depth"] < QUANTITY:
                             cap["missed_latency"] += 1
+                            traded[key] = (count + 1, time.time(), qty_done)
                             print(f"⏱️ Occasion perdue par la latence : {r['asset']} "
                                   f"edge {r['edge']:.4f} -> "
                                   f"{fresh['edge'] if fresh else 'inconnu'}")
                             continue
-                        qty = int(min(fresh["depth"],
-                                      MAX_TRADE_FRACTION * cap["polymarket"] / fresh["leg_poly"],
-                                      MAX_TRADE_FRACTION * cap["kalshi"] / fresh["leg_kalshi"]))
+                        qty = trade_quantity(fresh["depth"], cap, fresh["leg_poly"],
+                                             fresh["leg_kalshi"], already=qty_done)
                         if qty < QUANTITY:
                             print(f"💸 Capital insuffisant pour {r['asset']} (max {qty})")
                             continue
@@ -236,7 +318,8 @@ def main():
                             "cost": fresh["cost"], "edge": fresh["edge"],
                             "kalshi_ticker": pair_obj["kalshi_ticker"],
                             "window_end": pair_obj["window_end"]})
-                        trade = {"ts": ts, "asset": r["asset"], "pair": r["pair"],
+                        traded[key] = (count + 1, time.time(), qty_done + qty)
+                        trade = {"ts": ts, "version": VERSION, "asset": r["asset"], "pair": r["pair"],
                                  "combo": r["combo"], "cost": fresh["cost"],
                                  "edge": fresh["edge"], "quantity": qty,
                                  "simulated_profit": round(fresh["edge"] * qty, 2)}
@@ -247,14 +330,48 @@ def main():
                     pending[key] = 0
         best = max((r["edge"] for rows in results for r in rows), default=0)
         print(f"[{ts}] meilleur edge net : {best:+.4f}")
-        time.sleep(max(0, SAMPLE_EVERY_S - (time.time() - cycle_start)))
+        elapsed = time.time() - (window_end - 900)
+        time.sleep(max(0, sample_interval(elapsed) - (time.time() - cycle_start)))
     settle(cap)
     save_capital(cap)
-    append_csv("data/samples.csv", samples)
-    append_csv("data/paper_trades.csv", trades)
+    for path, header in ((TRADES_FILE, ["ts", "version", "asset", "pair", "combo", "cost", "edge", "quantity", "simulated_profit"]),
+                         (SAMPLES_FILE, ["ts", "asset", "pair", "combo", "cost", "edge", "leg_poly", "leg_kalshi", "depth", "fetch_ms"]),
+                         (LATENCY_FILE, ["ts", "asset", "combo", "edge_before", "depth_before", "edge_aws_0_15s", "filled_aws", "edge_rest_1s", "filled_rest", "edge_after_3s", "depth_after_3s", "result"])):
+        if not os.path.exists(path):
+            append_csv(path, [dict.fromkeys(header, "")])
+            # retirer la ligne vide : ne garder que l'en-tête
+            with open(path, encoding="utf-8") as f:
+                lines = f.readlines()
+            with open(path, "w", encoding="utf-8") as f:
+                f.writelines(lines[:1])
+    append_csv(SAMPLES_FILE, samples)
+    append_csv(TRADES_FILE, trades)
     build_dashboard()
     print(f"Terminé : {len(samples)} mesures, {len(trades)} trades simulés.")
 
 
+def demo():
+    assert sample_interval(100) == SAMPLE_EVERY_S
+    assert sample_interval(600) == FAST_SAMPLE_EVERY_S
+    assert can_trade(0, 0, 1000, 0.02)
+    assert not can_trade(1, 1000, 1030, 0.05)      # cooldown
+    assert not can_trade(1, 1000, 1100, 0.025)     # 2e trade : edge >= 3c
+    assert can_trade(1, 1000, 1100, 0.04)
+    assert not can_trade(2, 1000, 2000, 0.09)      # max 2
+    cap = {"polymarket": 500.0, "kalshi": 500.0}
+    assert trade_quantity(1000, cap, 0.5, 0.47) == MAX_QTY
+    assert trade_quantity(1000, cap, 0.5, 0.47, already=80) == 20
+    assert trade_quantity(21, cap, 0.5, 0.47) == 21
+    cap2 = {"polymarket": 100.0, "kalshi": 900.0}
+    assert rebalance(cap2) == 400.0 and cap2["polymarket"] == 500.0
+    cap3 = {"polymarket": 462.67, "kalshi": 562.25}
+    assert rebalance(cap3) == 0.0
+    print("demo OK : échantillonnage adaptatif, répétition bornée, plafond 100, rééquilibrage")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--demo" in sys.argv:
+        demo()
+    else:
+        main()
