@@ -1,0 +1,20 @@
+{
+  "version": "maker-v2",
+  "polymarket": 500.0,
+  "kalshi": 500.0,
+  "pending": [],
+  "open_quotes": [],
+  "quoted_keys": [],
+  "quote_counts": {},
+  "stats": {
+    "quotes": 0,
+    "both_filled": 0,
+    "covered": 0,
+    "expired": 0,
+    "orphan_uncovered": 0,
+    "cancelled": 0,
+    "cover_cost_total": 0.0,
+    "settled_profit": 0.0,
+    "samples": 280
+  }
+}
