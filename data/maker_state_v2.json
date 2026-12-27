@@ -1,16 +1,44 @@
 {
   "version": "maker-v2",
-  "polymarket": 391.32,
-  "kalshi": 483.59,
+  "polymarket": 406.77,
+  "kalshi": 460.84,
   "pending": [
     {
-      "asset": "ETH",
-      "combo": "YES kalshi + Down poly",
+      "asset": "BTC",
+      "combo": "Up poly + NO kalshi",
+      "quantity": 20,
+      "cost_total": 21.946,
+      "kalshi_ticker": "KXBTC15M-26DEC271130-30",
+      "window_end": 1798389000,
+      "poly_wins_if_yes": true,
+      "filled_venues": [
+        "polymarket",
+        "kalshi"
+      ],
+      "outcome": "covered"
+    },
+    {
+      "asset": "BTC",
+      "combo": "Up poly + NO kalshi",
+      "quantity": 20,
+      "cost_total": 22.594,
+      "kalshi_ticker": "KXBTC15M-26DEC271130-30",
+      "window_end": 1798389000,
+      "poly_wins_if_yes": true,
+      "filled_venues": [
+        "polymarket",
+        "kalshi"
+      ],
+      "outcome": "covered"
+    },
+    {
+      "asset": "BTC",
+      "combo": "Up poly + NO kalshi",
       "quantity": 20,
       "cost_total": 19.2,
-      "kalshi_ticker": "KXETH15M-26DEC271115-15",
-      "window_end": 1798388100,
-      "poly_wins_if_yes": false,
+      "kalshi_ticker": "KXBTC15M-26DEC271130-30",
+      "window_end": 1798389000,
+      "poly_wins_if_yes": true,
       "filled_venues": [
         "polymarket",
         "kalshi"
@@ -18,12 +46,12 @@
       "outcome": "both_filled"
     },
     {
-      "asset": "BTC",
+      "asset": "XRP",
       "combo": "Up poly + NO kalshi",
       "quantity": 20,
-      "cost_total": 20.288,
-      "kalshi_ticker": "KXBTC15M-26DEC271115-15",
-      "window_end": 1798388100,
+      "cost_total": 23.158,
+      "kalshi_ticker": "KXXRP15M-26DEC271130-30",
+      "window_end": 1798389000,
       "poly_wins_if_yes": true,
       "filled_venues": [
         "polymarket",
@@ -32,49 +60,35 @@
       "outcome": "covered"
     },
     {
-      "asset": "BTC",
+      "asset": "ETH",
       "combo": "Up poly + NO kalshi",
       "quantity": 20,
-      "cost_total": 23.61,
-      "kalshi_ticker": "KXBTC15M-26DEC271115-15",
-      "window_end": 1798388100,
+      "cost_total": 0.4,
+      "kalshi_ticker": "KXETH15M-26DEC271130-30",
+      "window_end": 1798389000,
       "poly_wins_if_yes": true,
       "filled_venues": [
-        "polymarket",
-        "kalshi"
+        "polymarket"
       ],
-      "outcome": "covered"
-    },
-    {
-      "asset": "BTC",
-      "combo": "YES kalshi + Down poly",
-      "quantity": 20,
-      "cost_total": 21.086,
-      "kalshi_ticker": "KXBTC15M-26DEC271115-15",
-      "window_end": 1798388100,
-      "poly_wins_if_yes": false,
-      "filled_venues": [
-        "polymarket",
-        "kalshi"
-      ],
-      "outcome": "covered"
+      "outcome": "orphan_uncovered"
     }
   ],
   "open_quotes": [],
   "quoted_keys": [],
   "quote_counts": {
-    "ETH-1798387200": 1,
-    "BTC-1798387200": 3
+    "BTC-1798388100": 3,
+    "XRP-1798388100": 1,
+    "ETH-1798388100": 1
   },
   "stats": {
-    "quotes": 39,
-    "both_filled": 6,
-    "covered": 31,
+    "quotes": 44,
+    "both_filled": 7,
+    "covered": 34,
     "expired": 0,
-    "orphan_uncovered": 1,
+    "orphan_uncovered": 2,
     "cancelled": 1,
-    "cover_cost_total": 73.5039,
-    "settled_profit": -40.9,
-    "samples": 4454
+    "cover_cost_total": 83.6011,
+    "settled_profit": -45.09,
+    "samples": 4994
   }
 }
