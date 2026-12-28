@@ -1,7 +1,26 @@
 {
-  "polymarket": 462.67,
-  "kalshi": 562.25,
-  "pending": [],
+  "polymarket": 414.29,
+  "kalshi": 538.47,
+  "pending": [
+    {
+      "asset": "DOGE",
+      "combo": "Up poly + NO kalshi",
+      "quantity": 34,
+      "cost": 0.8386,
+      "edge": 0.1614,
+      "kalshi_ticker": "KXDOGE15M-26DEC281745-45",
+      "window_end": 1798497900
+    },
+    {
+      "asset": "DOGE",
+      "combo": "Up poly + NO kalshi",
+      "quantity": 66,
+      "cost": 0.6614,
+      "edge": 0.3386,
+      "kalshi_ticker": "KXDOGE15M-26DEC281745-45",
+      "window_end": 1798497900
+    }
+  ],
   "settled_profit": 24.92,
   "missed_latency": 3,
   "baseline_settled_profit": 24.92,
