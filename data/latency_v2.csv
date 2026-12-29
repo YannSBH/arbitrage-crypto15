@@ -4,3 +4,4 @@ ts,asset,combo,edge_before,depth_before,edge_aws_0_15s,filled_aws,edge_rest_1s,f
 2026-12-28 23:58:15,DOGE,YES kalshi + Down poly,0.0211,35.0,-0.0338,False,-0.0131,False,-0.0105,6.0,missed
 2026-12-28 23:58:25,ETH,Up poly + NO kalshi,0.0274,25.0,0.0378,True,0.0483,True,0.0289,52.8,filled
 2026-12-29 00:55:23,BTC,Up poly + NO kalshi,0.0201,50.0,0.0201,False,0.0201,True,0.0201,176.2,filled
+2026-12-29 06:58:13,XRP,Up poly + NO kalshi,0.0502,25.0,0.0603,True,0.1112,True,0.112,0.0,missed
