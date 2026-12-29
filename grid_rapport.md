@@ -1,10 +1,10 @@
 # Grid trading virtuel BTC/EUR
 
-Mis a jour le 29/12/2026 a 19:31 UTC · aucun argent reel
+Mis a jour le 29/12/2026 a 19:46 UTC · aucun argent reel
 
-- Prix BTC : **44,963 EUR**
+- Prix BTC : **44,965 EUR**
 - Zone du grid : 37,837 a 48,157 EUR, 12 paliers de 860 EUR
-- Valeur du portefeuille : **985.98 EUR (-1.40 %)**
+- Valeur du portefeuille : **985.99 EUR (-1.40 %)**
 - Cash : 840.99 EUR · BTC detenu : 0.003225 (144.99 EUR)
 - Lots ouverts : 3 · Operations : 143
 - Gains realises (ventes terminees) : +0.09 EUR
