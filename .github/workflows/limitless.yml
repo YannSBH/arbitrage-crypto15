@@ -1,0 +1,48 @@
+name: Arbitrage Limitless 15 min 1 h journalier (virtuel)
+
+on:
+  schedule:
+    # Sessions longues ~4 h 45, décalées des autres bots
+    # (observer minute 7, maker 22, grid 37, hourly 52).
+    - cron: "17 */5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: limitless
+  cancel-in-progress: false
+
+jobs:
+  limitless:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Observer Limitless en taker virtuel pendant environ 4 h 45
+        run: |
+          git config user.name "limitless-bot"
+          git config user.email "limitless-bot@users.noreply.github.com"
+          fin=$(( $(date +%s) + 17100 ))
+          dernier_commit=0
+          sauvegarder() {
+            for f in data/limitless_state.json data/limitless_trades.csv data/limitless_samples.csv data/limitless_latency.csv site/limitless/index.html; do
+              git add "$f" 2>/dev/null || true
+            done
+            git commit -m "Limitless $(date -u +%Y-%m-%dT%H:%MZ)" || true
+            git push || { git pull --rebase origin main && git push; } || true
+          }
+          while [ $(( fin - $(date +%s) )) -gt 120 ]; do
+            python3 limitless_observer.py || true
+            maintenant=$(date +%s)
+            if [ $(( maintenant - dernier_commit )) -ge 900 ]; then
+              sauvegarder
+              dernier_commit=$maintenant
+            fi
+            sleep 20
+          done
+          sauvegarder
