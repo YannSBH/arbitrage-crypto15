@@ -1,0 +1,26 @@
+{
+  "version": "limitless-v1",
+  "limitless": 500.0,
+  "polymarket": 500.0,
+  "kalshi": 500.0,
+  "pending": [],
+  "settled_profit": 0.0,
+  "missed_latency": 0,
+  "samples": 308,
+  "best_edge": {
+    "ETH-15min": -0.0803,
+    "BTC-15min": -0.0219,
+    "DOGE-1h": -0.0456,
+    "XRP-1h": -0.0494,
+    "SOL-1h": -0.0559,
+    "ETH-1h": -0.0121,
+    "BTC-1h": -0.0461,
+    "XRP-daily": -0.1135,
+    "DOGE-daily": -0.1135,
+    "SOL-daily": -0.0921,
+    "ETH-daily": -0.0823,
+    "BTC-daily": -0.0766
+  },
+  "best_executable_edge": {},
+  "updated": "2026-12-29 23:43 UTC"
+}
