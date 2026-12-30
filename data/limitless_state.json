@@ -6,10 +6,10 @@
   "pending": [],
   "settled_profit": 0.0,
   "missed_latency": 0,
-  "samples": 6834,
+  "samples": 7554,
   "best_edge": {
     "ETH-15min": -0.0393,
-    "BTC-15min": -0.0144,
+    "BTC-15min": 0.0041,
     "DOGE-1h": -0.0161,
     "XRP-1h": -0.0171,
     "SOL-1h": -0.0111,
@@ -22,5 +22,5 @@
     "BTC-daily": -0.0678
   },
   "best_executable_edge": {},
-  "updated": "2026-12-30 18:58 UTC"
+  "updated": "2026-12-30 19:13 UTC"
 }
