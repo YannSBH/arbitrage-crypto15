@@ -1,22 +1,11 @@
 {
   "version": "hourly-v1",
   "polymarket": 653.84,
-  "kalshi": 317.45,
-  "pending": [
-    {
-      "asset": "BTC",
-      "strike": 48000.0,
-      "combo": "YES kalshi + No poly",
-      "quantity": 121,
-      "cost": 0.9349,
-      "edge": 0.0651,
-      "kalshi_ticker": "KXBTCD-26DEC2918-T47999.99",
-      "window_end": 1798585200
-    }
-  ],
-  "settled_profit": 84.45,
+  "kalshi": 438.45,
+  "pending": [],
+  "settled_profit": 92.33,
   "missed_latency": 5,
-  "samples": 37720,
+  "samples": 38280,
   "best_edge": {
     "BTC": 0.5768,
     "ETH": 0.4518
@@ -25,5 +14,5 @@
     "ETH": 0.0838,
     "BTC": 0.0908
   },
-  "updated": "2026-12-29 22:59 UTC"
+  "updated": "2026-12-30 01:59 UTC"
 }
