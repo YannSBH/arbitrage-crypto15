@@ -6,3 +6,4 @@ ts,version,asset,pair,combo,cost,edge,quantity,simulated_profit
 2026-12-29 10:13:26,taker-v2,ETH,ETH-1798538400,YES kalshi + Down poly,0.9445,0.0555,10,0.56
 2026-12-29 20:28:43,taker-v2,ETH,ETH-1798575300,Up poly + NO kalshi,0.9293,0.0707,100,7.07
 2026-12-29 20:58:25,taker-v2,ETH,ETH-1798577100,Up poly + NO kalshi,0.9664,0.0336,40,1.34
+2026-12-30 01:42:34,taker-v2,DOGE,DOGE-1798594200,YES kalshi + Down poly,0.6532,0.3468,100,34.68
