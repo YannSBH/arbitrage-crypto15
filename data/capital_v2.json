@@ -3,7 +3,7 @@
   "kalshi": 643.36,
   "pending": [],
   "settled_profit": 116.44,
-  "missed_latency": 12,
+  "missed_latency": 13,
   "baseline_settled_profit": 24.92,
   "rebalances": 0
 }
