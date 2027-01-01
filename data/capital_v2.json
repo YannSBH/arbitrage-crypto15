@@ -1,18 +1,36 @@
 {
-  "polymarket": 436.08,
-  "kalshi": 646.33,
+  "polymarket": 433.09,
+  "kalshi": 618.36,
   "pending": [
     {
       "asset": "ETH",
-      "combo": "Up poly + NO kalshi",
-      "quantity": 30,
-      "cost": 0.99,
-      "edge": 0.01,
-      "kalshi_ticker": "KXETH15M-26DEC312330-30",
-      "window_end": 1798777800
+      "combo": "YES kalshi + Down poly",
+      "quantity": 20,
+      "cost": 0.9597,
+      "edge": 0.0403,
+      "kalshi_ticker": "KXETH15M-26DEC312345-45",
+      "window_end": 1798778700
+    },
+    {
+      "asset": "ETH",
+      "combo": "YES kalshi + Down poly",
+      "quantity": 20,
+      "cost": 0.9394,
+      "edge": 0.0606,
+      "kalshi_ticker": "KXETH15M-26DEC312345-45",
+      "window_end": 1798778700
+    },
+    {
+      "asset": "SOL",
+      "combo": "YES kalshi + Down poly",
+      "quantity": 25,
+      "cost": 0.9192,
+      "edge": 0.0808,
+      "kalshi_ticker": "KXSOL15M-26DEC312345-45",
+      "window_end": 1798778700
     }
   ],
-  "settled_profit": 112.1,
+  "settled_profit": 112.4,
   "missed_latency": 11,
   "baseline_settled_profit": 24.92,
   "rebalances": 0
