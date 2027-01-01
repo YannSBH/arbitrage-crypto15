@@ -20,3 +20,7 @@ ts,asset,combo,edge_before,depth_before,edge_aws_0_15s,filled_aws,edge_rest_1s,f
 2027-01-01 02:27:34,ETH,YES kalshi + Down poly,0.0305,18.0,0.0406,False,0.061,False,0.0451,25.0,filled
 2027-01-01 02:27:54,XRP,Up poly + NO kalshi,0.0301,50.0,0.01,True,0.03,True,0.02,19.0,filled
 2027-01-01 02:28:39,ETH,YES kalshi + Down poly,0.0732,10.0,0.066,True,0.0542,True,0.0454,10.0,filled
+2027-01-01 02:52:44,XRP,Up poly + NO kalshi,0.0275,19.0,0.0175,True,0.0175,True,0.027,104.0,filled
+2027-01-01 02:54:49,XRP,Up poly + NO kalshi,0.0386,25.0,0.0386,True,0.0386,True,0.0386,30.0,filled
+2027-01-01 02:58:19,XRP,Up poly + NO kalshi,0.1225,25.0,0.1225,True,0.0834,True,0.1804,25.0,filled
+2027-01-01 02:58:24,XRP,Up poly + NO kalshi,0.1403,25.0,0.1316,False,0.1507,False,0.0803,25.0,filled
