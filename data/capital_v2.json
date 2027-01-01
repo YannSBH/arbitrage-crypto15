@@ -1,27 +1,8 @@
 {
   "polymarket": 450.1,
-  "kalshi": 621.0,
-  "pending": [
-    {
-      "asset": "XRP",
-      "combo": "Up poly + NO kalshi",
-      "quantity": 20,
-      "cost": 0.9683,
-      "edge": 0.0317,
-      "kalshi_ticker": "KXXRP15M-26DEC312300-00",
-      "window_end": 1798776000
-    },
-    {
-      "asset": "XRP",
-      "combo": "Up poly + NO kalshi",
-      "quantity": 21,
-      "cost": 0.9382,
-      "edge": 0.0618,
-      "kalshi_ticker": "KXXRP15M-26DEC312300-00",
-      "window_end": 1798776000
-    }
-  ],
-  "settled_profit": 110.17,
+  "kalshi": 662.0,
+  "pending": [],
+  "settled_profit": 112.1,
   "missed_latency": 10,
   "baseline_settled_profit": 24.92,
   "rebalances": 0
