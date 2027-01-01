@@ -6,7 +6,7 @@
   "pending": [],
   "settled_profit": 0.0,
   "missed_latency": 0,
-  "samples": 40936,
+  "samples": 43596,
   "best_edge": {
     "ETH-15min": -0.0165,
     "BTC-15min": 0.0041,
@@ -22,5 +22,5 @@
     "BTC-daily": 0.0119
   },
   "best_executable_edge": {},
-  "updated": "2027-01-01 18:14 UTC"
+  "updated": "2027-01-01 18:58 UTC"
 }
