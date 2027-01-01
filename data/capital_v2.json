@@ -1,18 +1,8 @@
 {
-  "polymarket": 431.18,
+  "polymarket": 474.18,
   "kalshi": 635.99,
-  "pending": [
-    {
-      "asset": "BTC",
-      "combo": "YES kalshi + Down poly",
-      "quantity": 43,
-      "cost": 0.9701,
-      "edge": 0.0299,
-      "kalshi_ticker": "KXBTC15M-26DEC312215-15",
-      "window_end": 1798773300
-    }
-  ],
-  "settled_profit": 108.88,
+  "pending": [],
+  "settled_profit": 110.17,
   "missed_latency": 10,
   "baseline_settled_profit": 24.92,
   "rebalances": 0
