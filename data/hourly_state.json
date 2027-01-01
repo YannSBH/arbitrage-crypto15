@@ -1,29 +1,39 @@
 {
   "version": "hourly-v1",
-  "polymarket": 718.38,
-  "kalshi": 389.05,
+  "polymarket": 771.69,
+  "kalshi": 277.72,
   "pending": [
     {
       "asset": "BTC",
-      "strike": 49400.0,
+      "strike": 49200.0,
       "combo": "YES kalshi + No poly",
-      "quantity": 100,
-      "cost": 0.9686,
-      "edge": 0.0314,
-      "kalshi_ticker": "KXBTCD-26DEC3123-T49399.99",
-      "window_end": 1798776000
+      "quantity": 125,
+      "cost": 0.8296,
+      "edge": 0.1704,
+      "kalshi_ticker": "KXBTCD-27JAN0100-T49199.99",
+      "window_end": 1798779600
+    },
+    {
+      "asset": "BTC",
+      "strike": 49000.0,
+      "combo": "YES kalshi + No poly",
+      "quantity": 57,
+      "cost": 0.9531,
+      "edge": 0.0469,
+      "kalshi_ticker": "KXBTCD-27JAN0100-T48999.99",
+      "window_end": 1798779600
     }
   ],
-  "settled_profit": 204.32,
+  "settled_profit": 207.46,
   "missed_latency": 10,
-  "samples": 67568,
+  "samples": 68512,
   "best_edge": {
     "BTC": 0.5768,
     "ETH": 0.4518
   },
   "best_executable_edge": {
     "ETH": 0.0838,
-    "BTC": 0.14
+    "BTC": 0.1704
   },
-  "updated": "2027-01-01 03:58 UTC"
+  "updated": "2027-01-01 04:59 UTC"
 }
