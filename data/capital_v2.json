@@ -1,7 +1,17 @@
 {
-  "polymarket": 489.41,
-  "kalshi": 638.13,
-  "pending": [],
+  "polymarket": 467.72,
+  "kalshi": 627.24,
+  "pending": [
+    {
+      "asset": "DOGE",
+      "combo": "YES kalshi + Down poly",
+      "quantity": 33,
+      "cost": 0.9872,
+      "edge": 0.0128,
+      "kalshi_ticker": "KXDOGE15M-27JAN021430-30",
+      "window_end": 1798918200
+    }
+  ],
   "settled_profit": 127.55,
   "missed_latency": 14,
   "baseline_settled_profit": 24.92,
