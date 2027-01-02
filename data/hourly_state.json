@@ -4,8 +4,8 @@
   "kalshi": 16.68,
   "pending": [],
   "settled_profit": 274.14,
-  "missed_latency": 11,
-  "samples": 87024,
+  "missed_latency": 12,
+  "samples": 87968,
   "best_edge": {
     "BTC": 0.6424,
     "ETH": 0.4518
@@ -14,5 +14,5 @@
     "ETH": 0.0838,
     "BTC": 0.1704
   },
-  "updated": "2027-01-02 09:59 UTC"
+  "updated": "2027-01-02 10:59 UTC"
 }
