@@ -42,3 +42,4 @@ ts,asset,combo,edge_before,depth_before,edge_aws_0_15s,filled_aws,edge_rest_1s,f
 2027-01-01 14:27:29,DOGE,YES kalshi + Down poly,0.0204,25.0,0.0204,True,0.0105,True,0.0701,25.0,filled
 2027-01-01 22:58:23,XRP,YES kalshi + Down poly,0.0222,24.4,0.0222,True,0.033,False,0.0152,25.0,filled
 2027-01-02 01:28:34,XRP,Up poly + NO kalshi,0.024,10.0,0.002,False,0.0255,False,0.0165,5.1,missed
+2027-01-02 06:57:41,XRP,Up poly + NO kalshi,0.0364,25.0,0.0269,True,0.0096,True,0.0085,25.0,filled
